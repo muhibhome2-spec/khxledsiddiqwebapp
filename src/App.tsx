@@ -3,11 +3,28 @@ import { motion, AnimatePresence } from 'framer-motion';
 import LandingPage from './components/LandingPage';
 
 const CommunityPage = lazy(() => import('./components/CommunityPage'));
+const MembersPage = lazy(() => import('./components/MembersPage'));
 
 const TRANSITION = { duration: 1.2, ease: [0.16, 1, 0.3, 1] as const };
 
+// Hidden path for members area — not linked anywhere in the public UI.
+const isMembersRoute = () => {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/members';
+};
+
 function App() {
   const [currentView, setCurrentView] = useState<'landing' | 'community'>('landing');
+
+  if (isMembersRoute()) {
+    return (
+      <div className="min-h-screen bg-black text-white font-sans selection:bg-indigo-500/40 antialiased">
+        <Suspense fallback={<div className="min-h-screen bg-black" />}>
+          <MembersPage />
+        </Suspense>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden font-sans selection:bg-indigo-500/40 antialiased">
